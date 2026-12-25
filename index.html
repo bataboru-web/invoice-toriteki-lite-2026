@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="2026年1月施行「取適法（中小受託取引適正化法）」＆フリーランス新法の60日支払期日ルール・振込手数料負担チェック、インボイス消費税＆源泉徴収10.21%計算、電帳法ファイル名生成を完全オフラインで即試算できる無料Webツール。">
+<link rel="canonical" href="https://bataboru-web.github.io/invoice-toriteki-lite-2026/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="2026年取適法60日ルール＆インボイス・源泉徴収・電帳法ファイル名チェッカー（無料版）">
+<meta property="og:description" content="月末締め翌々月末払いはNG？振込手数料の差し引きは違法？納品日と支払期日から60日ルール適合を即判定し、請求書の源泉10.21%と電帳法ファイル名まで一発生成。登録不要・外部送信ゼロ。">
+<meta property="og:url" content="https://bataboru-web.github.io/invoice-toriteki-lite-2026/">
+<meta property="og:image" content="https://bataboru-web.github.io/invoice-toriteki-lite-2026/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2026年取適法60日ルール＆インボイス・源泉徴収チェッカー（無料オフライン版）">
+<meta name="twitter:description" content="取適法60日支払期日チェック・振込手数料負担診断・源泉徴収10.21%/20.42%・電帳法PDFファイル名生成をブラウザで即実行。">
+<meta name="twitter:image" content="https://bataboru-web.github.io/invoice-toriteki-lite-2026/og-image.png">
+<title>2026年取適法60日ルール＆インボイス・源泉徴収・電帳法ファイル名チェッカー（無料お試し版）</title>
+<style>
+  :root {
+    --bg: #F6F7F9;
+    --surface: #FFFFFF;
+    --surface-sub: #F1F3F6;
+    --ink: #17212B;
+    --ink-2: #43505E;
+    --ink-3: #687584;
+    --border: #DCE1E7;
+    --border-strong: #C2CAD4;
+    --teal: #0F6A5B;
+    --teal-hover: #0B5246;
+    --teal-soft: #E7F3F0;
+    --teal-border: #B5DBD3;
+    --amber: #B45309;
+    --amber-soft: #FEF4E6;
+    --amber-border: #F2CE9E;
+    --danger: #B42318;
+    --danger-soft: #FDF2F2;
+    --danger-border: #F2C1BD;
+    --radius: 10px;
+    --font: 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, -apple-system, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 14px; -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font);
+    line-height: 1.55; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; max-width: 100%;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: 0 1px 2px rgba(23,33,43,0.04); }
+  .header-inner {
+    max-width: 1040px; margin: 0 auto; padding: 15px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; max-width: 100%; }
+  .brand > div:last-child { min-width: 0; flex: 1; }
+  .brand-mark {
+    width: 38px; height: 38px; border-radius: 9px; background: var(--teal); color: #fff;
+    font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .brand h1 { margin: 0; font-size: 16.5px; font-weight: 700; line-height: 1.3; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--ink-3); }
+
+  .badge {
+    display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; white-space: normal; max-width: 100%;
+  }
+  .badge-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+  .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge-slate { background: var(--surface-sub); color: var(--ink-2); border: 1px solid var(--border); }
+
+  .main { max-width: 1040px; width: 100%; margin: 0 auto; padding: 18px 20px 44px; flex: 1; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(23,33,43,0.04);
+    max-width: 100%; overflow-wrap: break-word;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .card-title { margin: 0; font-size: 15px; font-weight: 700; }
+  .card-desc { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-2); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .field input, .field select {
+    width: 100%; min-width: 0; padding: 8px 10px; font-size: 13.5px; font-family: var(--font);
+    color: var(--ink); background: #fff; border: 1px solid var(--border-strong); border-radius: 6px;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15,106,91,0.12); }
+
+  .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .preset-pill {
+    appearance: none; border: 1px solid var(--border-strong); background: var(--surface-sub); color: var(--ink-2);
+    font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; cursor: pointer; font-family: var(--font);
+  }
+  .preset-pill:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+
+  .banner { border-radius: 8px; padding: 13px 15px; margin-top: 12px; border: 1px solid var(--border); background: var(--surface-sub); }
+  .banner.ok { background: var(--teal-soft); border-color: var(--teal-border); }
+  .banner.warn { background: var(--amber-soft); border-color: var(--amber-border); }
+  .banner.danger { background: var(--danger-soft); border-color: var(--danger-border); }
+  .banner h3 { margin: 0 0 5px; font-size: 14.5px; }
+  .banner p { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+
+  .kpi-box { background: var(--surface-sub); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .kpi-box.ok { background: var(--teal-soft); border-color: var(--teal-border); }
+  .kpi-box.warn { background: var(--amber-soft); border-color: var(--amber-border); }
+  .kpi-label { font-size: 11.5px; color: var(--ink-2); font-weight: 700; }
+  .kpi-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  .kpi-box.ok .kpi-val { color: var(--teal); }
+  .kpi-box.warn .kpi-val { color: var(--amber); }
+  .kpi-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+
+  .copy-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: #F8FAFC; border: 1px dashed var(--teal-border); border-radius: 7px; padding: 10px 14px; margin-top: 12px;
+  }
+  .copy-box code { font-family: Consolas, monospace; font-size: 13px; color: var(--teal); font-weight: 700; word-break: break-all; }
+  .btn-copy {
+    appearance: none; background: var(--teal); color: #fff; border: none; border-radius: 6px;
+    padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: var(--font);
+  }
+  .btn-copy:hover { background: var(--teal-hover); }
+
+  .upgrade-card {
+    background: #FAFBFB; border: 1px solid var(--border-strong); border-radius: var(--radius);
+    padding: 18px 20px; margin-top: 16px;
+  }
+  .feature-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px;
+    font-size: 12.5px; color: var(--ink-2); margin: 10px 0 14px; padding: 0; list-style: none;
+  }
+  .feature-grid li { position: relative; padding-left: 16px; }
+  .feature-grid li::before { content: '✓'; position: absolute; left: 0; color: var(--teal); font-weight: 700; }
+  .upgrade-cta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
+  .upgrade-btn {
+    display: inline-flex; align-items: center; background: var(--teal); color: #fff; text-decoration: none;
+    font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 7px;
+  }
+  .upgrade-btn:hover { background: var(--teal-hover); }
+  .upgrade-note {
+    font-size: 12px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px 12px; margin: 0;
+  }
+
+  .cross-nav {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 20px; margin-top: 16px;
+  }
+  .cross-nav h2 { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ink); }
+  .cross-nav-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cross-link {
+    display: block; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px;
+    text-decoration: none; color: var(--ink); background: var(--surface-sub); font-size: 12px; line-height: 1.45;
+  }
+  .cross-link:hover, .cross-link.current { border-color: var(--teal); background: var(--teal-soft); }
+  .cross-link strong { display: block; font-size: 12.5px; color: var(--teal); margin-bottom: 2px; }
+  .cross-nav-sub { margin: 10px 0 0; font-size: 11.5px; color: var(--ink-3); }
+  .cross-nav-sub a { color: var(--teal); font-weight: 600; text-decoration: none; }
+
+  .footer {
+    max-width: 1040px; width: 100%; margin: 0 auto; padding: 14px 20px 28px;
+    border-top: 1px solid var(--border); font-size: 11.5px; color: var(--ink-3);
+  }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .grid-4, .feature-grid, .cross-nav-grid { grid-template-columns: 1fr; }
+    .header-inner { padding: 14px; }
+    .main { padding: 12px 12px 36px; }
+    .card { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">無料</div>
+      <div>
+        <h1>2026年取適法60日ルール＆インボイス・源泉徴収・電帳法チェッカー</h1>
+        <p>2026年1月施行「取適法（旧下請法改正）」＆フリーランス新法対応｜登録不要・完全オフライン動作</p>
+      </div>
+    </div>
+    <span class="badge badge-slate">無料お試し版（単体ツール）</span>
+  </div>
+</header>
+
+<main class="main">
+  <!-- 1. 取適法60日ルール＆振込手数料診断 -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">1. 取適法（2026年1月施行）60日支払期日＆振込手数料チェッカー</h2>
+      <span class="badge badge-amber">月末締め翌々月末払い・手数料差引きを即診断</span>
+    </div>
+    <p class="card-desc">
+      2026年1月1日施行の<strong>取適法（中小受託取引適正化法）</strong>および<strong>フリーランス新法</strong>では、納品日（役務完了日）から<strong>60日以内の支払期日</strong>と<strong>振込手数料の発注者負担（事前合意があっても受注者差引き原則NG）</strong>、手形払いの原則禁止が厳格化されています。
+    </p>
+    <div class="grid-3">
+      <div class="field">
+        <label for="delivDate">納品日（役務提供完了日）</label>
+        <input type="date" id="delivDate" value="2026-12-05">
+      </div>
+      <div class="field">
+        <label for="payDate">提示された支払期日</label>
+        <input type="date" id="payDate" value="2027-02-28">
+      </div>
+      <div class="field">
+        <label for="feeSide">振込手数料の負担条件</label>
+        <select id="feeSide">
+          <option value="client">発注者（クライアント）負担</option>
+          <option value="contractor" selected>受注者負担（報酬から差引き）</option>
+        </select>
+      </div>
+    </div>
+    <div class="preset-row">
+      <button type="button" class="preset-pill" data-site="30">テスト：翌月末払い（適法例）</button>
+      <button type="button" class="preset-pill" data-site="60">テスト：ちょうど60日後</button>
+      <button type="button" class="preset-pill" data-site="85">テスト：月初納品→翌々月末払い（85日・NG例）</button>
+    </div>
+    <div class="banner danger" id="ruleResult"></div>
+  </section>
+
+  <!-- 2. インボイス消費税＆源泉徴収10.21%・請求金額シミュレーター -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">2. 請求書 金額＆源泉徴収（10.21% / 20.42%）＋電帳法ファイル名 自動生成</h2>
+      <span class="badge badge-teal">適格請求書 / 免税事業者・10%/8%対応</span>
+    </div>
+    <p class="card-desc">
+      本体報酬額・税率・源泉徴収区分を入力するだけで、請求総額・源泉徴収税額・銀行振込手取額と、電子帳簿保存法に準拠したPDF保存ファイル名を即生成します。
+    </p>
+    <div class="grid-4">
+      <div class="field">
+        <label for="baseAmt">報酬本体額（税抜・円）</label>
+        <input type="number" id="baseAmt" min="0" step="1000" value="220000">
+      </div>
+      <div class="field">
+        <label for="taxType">インボイス・税率</label>
+        <select id="taxType">
+          <option value="10" selected>適格請求書（消費税 10%）</option>
+          <option value="8">適格請求書（軽減税率 8%）</option>
+          <option value="0">免税事業者（消費税加算なし）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="whType">源泉徴収（デザイン・原稿等）</label>
+        <select id="whType">
+          <option value="excl" selected>あり（税抜ベース 10.21%/20.42%）</option>
+          <option value="incl">あり（税込ベース 10.21%/20.42%）</option>
+          <option value="none">なし（法人・非該当業務）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="clientNm">取引先名（ファイル名用）</label>
+        <input type="text" id="clientNm" value="株式会社サンプル制作">
+      </div>
+    </div>
+    <div class="grid-3" style="margin-top:12px;" id="invKpis"></div>
+    <div class="copy-box">
+      <div>
+        <div style="font-size:11px;color:var(--ink-3);font-weight:700;">電子帳簿保存法 検索用ファイル名（そのままPDF名に貼り付け）</div>
+        <code id="fileOut"></code>
+      </div>
+      <button type="button" class="btn-copy" id="btnCopy">コピーする</button>
+    </div>
+  </section>
+
+  <!-- Upgrade Card -->
+  <section class="upgrade-card" aria-label="完全版のご案内">
+    <div class="card-head">
+      <h2 class="card-title">見積書・発注確認書・請求書・領収書のA4 PDF出力から入金消込・会計CSV変換まで全部1枚で完結する「完全版」</h2>
+      <span class="badge badge-teal">単一HTML・買い切り・オフライン</span>
+    </div>
+    <p style="margin:0;font-size:12.5px;color:var(--ink-2);">
+      この無料版は「60日ルール判定・源泉計算・電帳法ファイル名生成」に特化しています。毎月の受託・請求業務を丸ごと自動化する機能は<strong>『取適法60日ルール・インボイス対応 4帳票PDFメーカー＆入金消込台帳（完全版）』</strong>に収録されています。
+    </p>
+    <ul class="feature-grid">
+      <li><strong>4帳票ワンクリック切替＆A4 PDF出力</strong>（見積書・発注確認書［取引条件明示］・インボイス請求書・領収書）</li>
+      <li><strong>入金消込＆売掛金管理台帳</strong>（見積→請求→領収へ1クリック変換・支払期日超過アラート・年間源泉集計）</li>
+      <li><strong>会計ソフト仕訳CSV一発出力</strong>（freee / マネーフォワード / 弥生 互換・UTF-8 BOM付でExcel文字化けゼロ）</li>
+      <li><strong>取引先マスタ＆自社プロフィール保存</strong>（インボイスT番号・振込先口座を全帳票へ自動反映）</li>
+      <li><strong>取適法60日ルール＆振込手数料リアルタイム診断</strong>＋実務10項目チェックリスト</li>
+      <li><strong>完全オフライン・外部通信ゼロ・JSONバックアップ付</strong>（サブスク月額なし・買い切り）</li>
+    </ul>
+    <div class="upgrade-cta" id="boothCta">
+      <a class="upgrade-btn" href="https://creator-tax-kit.booth.pm/" target="_blank" rel="noopener noreferrer">
+        BOOTHで完全版キットを見る →
+      </a>
+      <span style="font-size:12px;color:var(--ink-2);font-weight:600;">早割 ¥980（通常予定 ¥1,680・買い切り）｜無料DL版 ¥0 あり</span>
+    </div>
+    <p class="upgrade-note">
+      ※ 完全版・無料版ともに外部サーバーへのデータ送信は一切ありません。本ツールは計算・帳票作成補助ツールであり、個別の法律相談・税務判断・確定申告代行は行いません。
+    </p>
+  </section>
+
+  <!-- Creator Tools Lab Cross Navigation -->
+  <nav class="cross-nav" aria-label="Creator Tools Lab 無料ツール一覧">
+    <h2>Creator Tools Lab 無料ツール一覧（すべて登録不要・完全オフライン）</h2>
+    <div class="cross-nav-grid">
+      <a class="cross-link" href="https://bataboru-web.github.io/creator-fee-calc-lite-2026/">
+        <strong>1. 販路別 手数料＆手取り比較</strong>
+        BOOTH・note・Zenn・Brain・ココナラ・BASEの手取りと20万円ラインを即比較
+      </a>
+      <a class="cross-link" href="https://bataboru-web.github.io/streamer-calc-lite-2026/">
+        <strong>2. 配信者・VTuber 機材40万特例＆源泉徴収</strong>
+        スパチャWeb/iOS差・企業案件10.21%・令和8年4月改正40万円未満特例・家事按分
+      </a>
+      <a class="cross-link" href="https://bataboru-web.github.io/doujin-calc-lite-2026/">
+        <strong>3. 同人サークル 12/31棚卸し＆会場お釣り電卓</strong>
+        印刷損益分岐・期末棚卸高＆売上原価・電波ゼロで動くオフラインお釣り電卓
+      </a>
+      <a class="cross-link" href="https://bataboru-web.github.io/vrc-revshare-calc-lite-2026/">
+        <strong>4. VRChat・3D制作者 レベニューシェア分配</strong>
+        共同制作の収益分配・BOOTH 5.6%+45円手取り早見表・3D制作PC 40万特例
+      </a>
+      <a class="cross-link current" href="https://bataboru-web.github.io/invoice-toriteki-lite-2026/" aria-current="page">
+        <strong>5. 取適法60日ルール＆請求書・電帳法チェッカー（表示中）</strong>
+        2026年1月施行「取適法」60日支払期日・振込手数料診断・源泉10.21%・電帳法ファイル名
+      </a>
+    </div>
+    <p class="cross-nav-sub">
+      完全版ラインナップ：<a href="https://creator-tax-kit.booth.pm/" target="_blank" rel="noopener noreferrer">BOOTHショップ（Creator Tools Lab）</a> ／ 独自CSV仕訳変換・チーム専用ツール制作：<a href="https://coconala.com/users/6475742" target="_blank" rel="noopener noreferrer">ココナラ個別カスタム窓口</a>
+    </p>
+  </nav>
+</main>
+
+<footer class="footer">
+  2026年取適法60日ルール＆インボイス・源泉徴収・電帳法チェッカー（無料お試し版）｜ Creator Tools Lab ｜ 完全オフライン動作
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'invoice_toriteki_lite_2026_v1';
+  const yen = (n) => (Math.round(n) < 0 ? '-¥' : '¥') + Math.abs(Math.round(n)).toLocaleString('ja-JP');
+
+  function calcWithholding(base) {
+    if (base <= 0) return 0;
+    if (base <= 1000000) return Math.floor(base * 0.1021);
+    return Math.floor((base - 1000000) * 0.2042 + 102100);
+  }
+
+  function addDays(dateStr, days) {
+    const d = new Date(dateStr + 'T00:00:00');
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function renderRuleCheck() {
+    const d1Str = document.getElementById('delivDate').value;
+    const d2Str = document.getElementById('payDate').value;
+    const feeSide = document.getElementById('feeSide').value;
+    const el = document.getElementById('ruleResult');
+
+    const d1 = new Date(d1Str + 'T00:00:00');
+    const d2 = new Date(d2Str + 'T00:00:00');
+    const days = (!isNaN(d1) && !isNaN(d2)) ? Math.round((d2 - d1) / 86400000) : null;
+    const limitDate = !isNaN(d1) ? addDays(d1Str, 60) : '-';
+
+    let cls = 'ok';
+    let title = '';
+    const lines = [];
+
+    if (days !== null && days > 60) {
+      cls = 'danger';
+      title = `⚠ 60日ルール超過（納品日から ${days} 日後）：法違反リスクあり！`;
+      lines.push(`納品日（${d1Str}）から60日以内の法定上限日は <strong>${limitDate}</strong> です（${days - 60}日超過）。月末締め翌々月末払い等の長い支払サイトは、取適法・フリーランス新法上の支払遅延に該当するリスクがあるため期日短縮を相談してください。`);
+    } else if (days !== null && days < 0) {
+      cls = 'warn';
+      title = `確認：支払期日が納品日より前（${days} 日）です`;
+      lines.push('前払い契約であれば問題ありませんが、後払いの場合は日付の入力ミスをご確認ください。');
+    } else if (days !== null && days >= 50) {
+      cls = 'warn';
+      title = `注意：60日以内ですが余裕が少なめです（納品日から ${days} 日後）`;
+      lines.push(`法定上限日（${limitDate}）まであと ${60 - days} 日です。金融機関休業日を挟んで60日を超えないようご注意ください。`);
+    } else if (days !== null) {
+      title = `✓ 60日ルール適合（納品日から ${days} 日後／法定上限：${limitDate}）`;
+      lines.push('納品日（役務提供完了日）から60日以内の支払期日に収まっています。');
+    }
+
+    if (feeSide === 'contractor') {
+      cls = 'danger';
+      if (!title.startsWith('⚠')) title = '⚠ 振込手数料の受注者負担（報酬差引き）は原則違反リスク！';
+      lines.push('<strong>【振込手数料アラート】</strong>2026年1月施行の取適法およびフリーランス新法では、事前に合意があった場合でも発注者が振込手数料を差し引いて支払う行為は「報酬の減額」にあたり原則違反となります。振込手数料は発注者負担へ見直しを依頼してください。');
+    } else {
+      lines.push('振込手数料は発注者負担（原則適法）に設定されています。');
+    }
+
+    el.className = 'banner ' + cls;
+    el.innerHTML = `<h3>${title}</h3><p>${lines.join('<br>')}</p>`;
+  }
+
+  function renderInvoiceCalc() {
+    const base = Math.max(0, Number(document.getElementById('baseAmt').value) || 0);
+    const taxRate = Number(document.getElementById('taxType').value) || 0;
+    const whType = document.getElementById('whType').value;
+    const client = (document.getElementById('clientNm').value || '取引先').replace(/[\\/:*?"<>|\s]+/g, '');
+    const issueYmd = (document.getElementById('delivDate').value || '2026-12-26').replace(/-/g, '');
+
+    const tax = taxRate > 0 ? Math.floor(base * taxRate / 100) : 0;
+    const gross = base + tax;
+    const wh = whType === 'excl' ? calcWithholding(base) : (whType === 'incl' ? calcWithholding(gross) : 0);
+    const net = gross - wh;
+
+    document.getElementById('invKpis').innerHTML = `
+      <div class="kpi-box">
+        <div class="kpi-label">請求総額（売上計上額）</div>
+        <div class="kpi-val num">${yen(gross)}</div>
+        <div class="kpi-sub">本体 ${yen(base)} ＋ 消費税(${taxRate}%) ${yen(tax)}</div>
+      </div>
+      <div class="kpi-box warn">
+        <div class="kpi-label">源泉徴収税額（確定申告で精算）</div>
+        <div class="kpi-val num">${wh > 0 ? '-' + yen(wh) : '¥0'}</div>
+        <div class="kpi-sub">${whType === 'none' ? '源泉徴収なし' : (base > 1000000 ? '100万超20.42%適用' : '10.21%適用')}</div>
+      </div>
+      <div class="kpi-box ok">
+        <div class="kpi-label">差引 振込手取額</div>
+        <div class="kpi-val num">${yen(net)}</div>
+        <div class="kpi-sub">※記帳時は請求総額 ${yen(gross)} を売上に計上</div>
+      </div>
+    `;
+
+    document.getElementById('fileOut').textContent = `${issueYmd}_${client}_請求書_${net}円.pdf`;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        delivDate: document.getElementById('delivDate').value,
+        payDate: document.getElementById('payDate').value,
+        feeSide: document.getElementById('feeSide').value,
+        baseAmt: document.getElementById('baseAmt').value,
+        taxType: document.getElementById('taxType').value,
+        whType: document.getElementById('whType').value,
+        clientNm: document.getElementById('clientNm').value
+      }));
+    } catch (_) {}
+  }
+
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!s) return;
+      Object.keys(s).forEach(k => {
+        const el = document.getElementById(k);
+        if (el && s[k] !== undefined) el.value = s[k];
+      });
+    } catch (_) {}
+  }
+
+  function renderAll() {
+    renderRuleCheck();
+    renderInvoiceCalc();
+    saveState();
+  }
+
+  loadState();
+
+  ['delivDate','payDate','feeSide','baseAmt','taxType','whType','clientNm'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderAll);
+    document.getElementById(id).addEventListener('change', renderAll);
+  });
+
+  document.querySelectorAll('[data-site]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const days = Number(btn.dataset.site);
+      const base = document.getElementById('delivDate').value || '2026-12-05';
+      document.getElementById('payDate').value = addDays(base, days);
+      document.getElementById('feeSide').value = days > 60 ? 'contractor' : 'client';
+      renderAll();
+    });
+  });
+
+  document.getElementById('btnCopy').addEventListener('click', async () => {
+    const txt = document.getElementById('fileOut').textContent;
+    const btn = document.getElementById('btnCopy');
+    try {
+      await navigator.clipboard.writeText(txt);
+      btn.textContent = 'コピーしました！';
+      setTimeout(() => btn.textContent = 'コピーする', 1800);
+    } catch (_) {
+      btn.textContent = '選択してコピー';
+    }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

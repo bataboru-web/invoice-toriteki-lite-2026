@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bataboru-web.github.io/invoice-toriteki-lite-2026/sitemap.xml
