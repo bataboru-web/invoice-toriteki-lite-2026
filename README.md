@@ -3,7 +3,7 @@
 2026年1月1日施行「取適法（中小受託取引適正化法：旧下請法）」およびフリーランス新法に対応した、**登録不要・外部データ送信ゼロ・完全オフライン動作**の無料ブラウザツールです。
 
 - **ライブデモ（GitHub Pages）**：https://bataboru-web.github.io/invoice-toriteki-lite-2026/
-- **完全版キット（BOOTH）**：https://creator-tax-kit.booth.pm/
+- **完全版キット（BOOTH）**：https://creator-tax-kit.booth.pm/items/9517549
 
 ## 主な機能（無料版）
 - 納品日と支払期日から「60日支払期日ルール」適合・超過日数を自動診断
